@@ -1,0 +1,19 @@
+const response = await userModel.aggregate([
+  [
+    {
+      $match: {
+        age: {
+          $gte: 20,
+        },
+      },
+    },
+    {
+      $limit: 4,
+    },
+    {
+      $match: {
+        city: "Bhopal",
+      },
+    },
+  ],
+]);
