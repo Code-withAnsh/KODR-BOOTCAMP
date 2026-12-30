@@ -1,0 +1,3 @@
+.page-grid { background-image: linear-gradient(rgba(171, 209, 182, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(171, 209, 182, .045) 1px, transparent 1px); background-size: 58px 58px; }
+.portrait { filter: saturate(.68); transition: filter 300ms ease, transform 500ms ease; }
+.member-card:hover .portrait { filter: saturate(1); transform: scale(1.04); }

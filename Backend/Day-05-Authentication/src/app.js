@@ -57,7 +57,9 @@ app.get("/api/auth/me",authenticate,async(req,res)=>{
     })
     
 })
-
+//here authenticate is not used in post api because we are not verifying
+//  the user in post api but in get api we are verifying the user so we are
+//  using authenticate middleware in get api.
 app.post("/api/auth/login",async (req,res)=>{
     const {email,password} = req.body
 

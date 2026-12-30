@@ -26,4 +26,7 @@ req.user = user //ab agar user mil jata hai toh hum req.user me user ki value bh
 next() //aur ye sab hone ke baad hum aage ka code chala denge
 
 }
-
+//this folder is used for authentication and authorization purpose.
+//  it means if we want to access any route then we need to verify the
+//  user first. if user is verified then only he can access the route
+//  otherwise he will get an error message.

@@ -1,0 +1,128 @@
+services:
+
+  # ==================== NODE.JS SERVER ====================
+
+  server:
+    build:
+      # Server ki Docker image build karne ke liye
+      # ./server directory ko build context banayenge.
+      context: ./server
+
+    ports:
+      # HOST_PORT:CONTAINER_PORT
+      # Mac ka port 8080 container ke port 3000 se mapped hai.
+      - "8080:3000"
+
+    networks:
+      # Server container ko production network se connect karo.
+      - production
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - REDIS_URI=redis://redis:6379
+      #ye environment isliye pass kiya hai taki server container 
+      #ke andar ye variables available ho jayein. ye variables server ke code mein use honge.abhi server locally run
+      # ho raha hai toh ye variables .env file se read ho rahe hain. lekin jab server container ke andar 
+      #run hoga toh ye variables container ke andar pass karne honge. isliye yaha environment section 
+      #mein ye variables define kiye hain.nhi toh server container ke andar ye variables available nahi honge aur server run nahi hoga.
+
+    # Container ke andar environment variables pass karna.
+    # environment:
+    #   - ACCESS_TOKEN_SECRET=your_secret_key
+    #   - REFRESH_TOKEN_SECRET=your_refresh_token_secret
+
+
+  # ==================== MONGODB ====================
+
+  mongo:
+    # MongoDB ki official image use karenge.
+    image: mongo:8.0
+
+    healthcheck:
+      # MongoDB actually requests accept kar raha hai ya nahi.
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+
+      # Har 10 seconds mein healthcheck hoga.
+      interval: 10s
+
+      # Maximum 5 seconds response ka wait hoga.
+      timeout: 5s
+
+      # Lagatar 5 failures ke baad unhealthy mark hoga.
+      retries: 5
+
+    networks:
+      # MongoDB container ko bhi production network se connect karo.
+      - production
+    volumes:
+      - mongo_data:/data/db
+      #this is a named volume. ye volume host machine ke 
+      #andar create hoga aur mongo container ke andar
+      # /data/db directory ke saath mount hoga. 
+      #isse mongo container ke andar jo bhi data store hoga wo host
+      # machine ke andar persist ho jayega. agar mongo container delete ho jaye
+      # toh bhi data persist rahega.
+
+
+  # ==================== REDIS ====================
+
+  redis:
+    image: redis:8
+
+    healthcheck:
+      # Redis healthy hai toh PONG response dega.
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      # Redis container ko bhi production network se connect karo.
+      - production
+
+
+# ==================== NETWORK DEFINITION ====================
+
+# Yahan hum actual custom network define kar rahe hain.
+# Ye services ke andar nahi, root level par define hoga.
+
+networks:
+  production:
+    # User-defined bridge network create hoga.
+    driver: bridge
+
+# Named volumes must be declared at the top level before they can be used
+# by a service.
+volumes:
+  mongo_data:
+    driver: local
+
+
+# ==================== IMPORTANT NOTES ====================
+
+# 1. Teeno containers production network se connected honge.
+
+# 2. Docker ka embedded DNS service names ko container
+#    IP addresses mein resolve karega.
+
+# 3. MongoDB connection URL:
+#    mongodb://mongo:27017/mydb
+
+# 4. Redis connection URL:
+#    redis://redis:6379
+
+# 5. Containers ko communicate karne ke liye host par
+#    MongoDB aur Redis ke ports publish karna zaroori nahi hai.
+
+# 6. MongoDB data is persisted in the mongo_data named volume.
+
+# 7. Healthcheck automatically container restart nahi karta.
+
+# 8. Server abhi MongoDB aur Redis ke healthy hone ka
+#    wait nahi karega, kyunki depends_on configure nahi hai.
+
+#docker compose up -d  iss command se containers background mein run honge. apna yml file save karne ke baad terminal mein jaake ye command run karein.
+#iss se ye yml file ke hisab se containers run honge. yaha ek hi network define kiya hai jiska naam production hai. 
+#ye network teeno containers ke liye common hai. isse teeno containers ek dusre se communicate kar sakte hain.
+
+#docker compose up -d --build iss command se containers background mein run honge aur agar
+# koi changes kiye hain toh unko build bhi karega. apna yml file save karne ke baad terminal mein jaake ye command run karein.
